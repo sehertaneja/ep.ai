@@ -13,9 +13,18 @@ Then open http://localhost:5000
 """
 
 import base64
+import hmac
 import os
 
-from flask import Flask, jsonify, render_template, request
+from flask import (
+    Flask,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from dotenv import load_dotenv
 
 from prompts import PRESET_PROMPTS, DEFAULT_PRESET
@@ -23,6 +32,14 @@ from prompts import PRESET_PROMPTS, DEFAULT_PRESET
 load_dotenv()
 
 app = Flask(__name__)
+
+# Session / access gate ----------------------------------------------------
+# Secret used to sign the session cookie. Set SECRET_KEY in production.
+app.secret_key = os.environ.get("SECRET_KEY", "ep-ai-dev-secret-change-me")
+
+# A single shared password to access the site. If empty, the gate is disabled
+# (useful for local dev). Set APP_PASSWORD in production to turn it on.
+APP_PASSWORD = os.environ.get("APP_PASSWORD", "").strip()
 
 # Config -------------------------------------------------------------------
 # Which provider to use: "openai" (default for now) or "gemini".
@@ -47,6 +64,37 @@ def active_model() -> str:
 
 def api_key_configured() -> bool:
     return bool(OPENAI_API_KEY) if LLM_PROVIDER == "openai" else bool(GEMINI_API_KEY)
+
+
+@app.before_request
+def require_login():
+    """Block all pages behind a single shared password (if one is set)."""
+    if not APP_PASSWORD:
+        return None  # gate disabled
+    # Allow the login page itself and static assets through.
+    if request.endpoint in ("login", "static"):
+        return None
+    if session.get("authed"):
+        return None
+    return redirect(url_for("login"))
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error = None
+    if request.method == "POST":
+        entered = request.form.get("password", "")
+        if APP_PASSWORD and hmac.compare_digest(entered, APP_PASSWORD):
+            session["authed"] = True
+            return redirect(url_for("index"))
+        error = "Incorrect password. Please try again."
+    return render_template("login.html", error=error)
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
 
 
 def get_prompt_for_request(preset_key: str, free_text: str) -> str:
@@ -137,6 +185,7 @@ def index():
         model=active_model(),
         provider=LLM_PROVIDER,
         api_key_set=api_key_configured(),
+        gated=bool(APP_PASSWORD),
     )
 
 

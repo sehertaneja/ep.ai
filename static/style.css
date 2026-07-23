@@ -50,12 +50,16 @@ body {
   padding: 20px 28px;
   box-shadow: 0 4px 18px rgba(37, 99, 235, 0.18);
 }
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  max-width: 1160px;
+  margin: 0 auto;
+}
 .brand {
   display: flex;
   align-items: center;
   gap: 14px;
-  max-width: 1160px;
-  margin: 0 auto;
 }
 .logo {
   width: 44px;
@@ -298,6 +302,76 @@ select:focus, textarea:focus {
   border-top: 1px solid var(--border);
   background: #fff;
 }
+
+/* ---------- Login page ---------- */
+.login-body {
+  background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.login-card {
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  padding: 40px 34px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+}
+.login-logo {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: linear-gradient(100deg, var(--accent), var(--accent-2));
+  color: #fff;
+  margin: 0 auto 16px;
+}
+.login-logo svg { width: 30px; height: 30px; }
+.login-title { font-size: 24px; font-weight: 700; margin: 0 0 4px; color: var(--text); }
+.login-sub { font-size: 14px; color: var(--muted); margin: 0 0 24px; }
+.login-form { display: flex; flex-direction: column; gap: 12px; }
+.login-form input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-family: inherit;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+  transition: border-color .15s, box-shadow .15s;
+}
+.login-form input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+}
+.login-form .btn-block { margin-top: 4px; }
+.login-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  margin-bottom: 16px;
+}
+.login-foot { font-size: 12px; color: var(--muted); margin: 20px 0 0; }
+
+/* ---------- Header logout ---------- */
+.topbar-right { margin-left: auto; }
+.logout-link {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 6px 14px;
+  border-radius: 8px;
+  transition: background .15s;
+}
+.logout-link:hover { background: rgba(255, 255, 255, 0.15); }
 
 /* ---------- Spinner ---------- */
 .spinner {

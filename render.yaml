@@ -13,3 +13,9 @@ services:
       # Set this in the Render dashboard (Environment tab) — never commit it.
       - key: GEMINI_API_KEY
         sync: false
+      # The single shared password to access the site. Set in the dashboard.
+      - key: APP_PASSWORD
+        sync: false
+      # Signs the login session cookie; Render auto-generates a secure value.
+      - key: SECRET_KEY
+        generateValue: true
