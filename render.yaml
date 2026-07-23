@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: ep-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --timeout 120
+    envVars:
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-flash-latest
+      # Set this in the Render dashboard (Environment tab) — never commit it.
+      - key: GEMINI_API_KEY
+        sync: false

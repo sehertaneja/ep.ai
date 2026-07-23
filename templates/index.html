@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EP AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 12h4l2-6 4 12 2.5-7 1.5 3H22" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1>EP AI</h1>
+        <p class="subtitle">Cardiac monitoring report generator</p>
+      </div>
+    </div>
+  </header>
+
+  {% if not api_key_set %}
+  <div class="banner banner-warn">
+    <strong>Heads up:</strong>
+    {% if provider == 'gemini' %}<code>GEMINI_API_KEY</code>{% else %}<code>OPENAI_API_KEY</code>{% endif %}
+    is not set on the server, so generation will fail. See the README for how to set it.
+  </div>
+  {% endif %}
+
+  <main class="layout">
+    <!-- LEFT: inputs -->
+    <section class="panel">
+      <div class="step">
+        <span class="step-num">1</span>
+        <h2>Upload report</h2>
+      </div>
+      <label id="dropzone" class="dropzone" for="pdf-input">
+        <input type="file" id="pdf-input" accept="application/pdf" hidden />
+        <div class="dropzone-inner">
+          <span class="dz-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 16V4m0 0L7 9m5-5 5 5" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="dz-text">Drag &amp; drop a PDF here, or <u>browse</u></span>
+          <span class="dz-file" id="file-name">No file selected</span>
+        </div>
+      </label>
+
+      <div class="step">
+        <span class="step-num">2</span>
+        <h2>Choose a prompt</h2>
+      </div>
+      <label class="field-label" for="preset-select">Report type</label>
+      <div class="select-wrap">
+        <select id="preset-select">
+          {% for p in presets %}
+          <option value="{{ p.key }}" {% if p.key == default_preset %}selected{% endif %}>{{ p.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <label class="field-label" for="prompt-box">
+        Prompt <span class="muted">(editable — sent to the model as-is)</span>
+      </label>
+      <textarea id="prompt-box" spellcheck="false" rows="10"></textarea>
+      <div class="prompt-actions">
+        <button type="button" id="reset-prompt" class="btn btn-ghost btn-sm">↺ Reset to preset</button>
+      </div>
+
+      <button type="button" id="generate-btn" class="btn btn-primary btn-block">
+        <span class="btn-label">Generate report</span>
+      </button>
+    </section>
+
+    <!-- RIGHT: output -->
+    <section class="panel">
+      <div class="output-head">
+        <h2>Output</h2>
+        <div class="output-tools">
+          <button type="button" id="copy-btn" class="btn btn-ghost btn-sm" disabled>Copy</button>
+          <button type="button" id="download-btn" class="btn btn-ghost btn-sm" disabled>Download .txt</button>
+        </div>
+      </div>
+      <div id="status" class="status" hidden></div>
+      <div class="output-wrap">
+        <div id="empty-state" class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                  stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M14 2v6h6M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <p>Your generated report will appear here.</p>
+        </div>
+        <pre id="output" class="output-box" aria-live="polite" hidden></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>EP AI · For clinical drafting support — verify all output before use.</span>
+  </footer>
+
+  <script>
+    window.__DEFAULT_PRESET__ = "{{ default_preset }}";
+  </script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
