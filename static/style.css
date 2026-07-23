@@ -25,6 +25,10 @@
 
 * { box-sizing: border-box; }
 
+/* Ensure the `hidden` attribute always wins over element display rules
+   (e.g. .empty-state uses display:flex, which would otherwise keep it shown). */
+[hidden] { display: none !important; }
+
 html, body { height: 100%; }
 
 body {
